@@ -1,5 +1,7 @@
 # Indonesian News RAG Assistant
 
+[![ci](https://github.com/gabriellaclairine/indonesian-news-rag-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/gabriellaclairine/indonesian-news-rag-assistant/actions/workflows/ci.yml)
+
 Ask questions in Indonesian about 1,000 Detik.com news articles (July to October 2025) and get an answer with numbered source citations. If the corpus does not contain the answer, the assistant says so instead of guessing.
 
 **Stack:** hybrid retrieval (BM25 + dense vectors in embedded Qdrant, fused with Reciprocal Rank Fusion) → cross-encoder reranker → LangGraph answer flow → FastAPI + a single-page UI → Docker. Works without any API key (extractive mode); with a key it writes the answer with an LLM and checks the citations.
@@ -47,7 +49,7 @@ What this says, without spin:
 - `pytest` (23 tests, no model downloads, about 3 s): chunking and text cleaning, BM25, RRF, every graph path (generative, invalid or missing citations, no LLM, abstain, one rewrite then abstain) with a fake chat model, and the API (validation, rate limit, UI page).
 - The real retrieval stack and the extractive API were run locally end to end (numbers above).
 - **The LLM path** is unit-tested with a fake model and was tried by hand against a local Ollama `qwen2.5:3b` on a handful of questions (correct cited answer, a missing-citation fallback, and a correct refusal). It has not been run against Anthropic or another hosted API (needs a key) and has no systematic generation evaluation.
-- The Dockerfile and the GitHub Actions workflow are written but have **not been run** (no Docker daemon was available while building; CI runs only after the first push).
+- GitHub Actions runs the tests and, in a second job, builds the Docker image, starts the container and asks it one answerable and one unanswerable question.
 
 ## Run it
 
