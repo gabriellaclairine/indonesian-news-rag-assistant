@@ -4,6 +4,8 @@
 
 Ask questions in Indonesian about 1,000 Detik.com news articles (July to October 2025) and get an answer with numbered source citations. If the corpus does not contain the answer, the assistant says so instead of guessing.
 
+**Live demo:** https://gabriella-news-rag.streamlit.app (free hosting: it may need a moment to wake up)
+
 **Stack:** hybrid retrieval (BM25 + dense vectors in embedded Qdrant, fused with Reciprocal Rank Fusion) → cross-encoder reranker → LangGraph answer flow → FastAPI + a single-page UI → Docker. Works without any API key (extractive mode); with a key it writes the answer with an LLM and checks the citations.
 
 ## How an answer is produced
@@ -21,7 +23,7 @@ validate → retrieve → grade ──(best rerank score ≥ threshold)───
 | grade | the best reranker score is compared with a threshold calibrated on answerable vs unanswerable questions |
 | rewrite | for borderline scores only: the LLM (or a stop-word filter without an LLM) rewrites the question into search keywords, once |
 | generate | an LLM answers in Indonesian using only the retrieved text, citing `[n]`; without an LLM it returns the most relevant sentences from the top sources |
-| verify | the answer must cite at least one source and only sources it was given; otherwise it is replaced by the extractive answer |
+| verify | the answer must cite at least one source and only sources it was given; otherwise it is replaced by the extractive answer. If the LLM says the sources do not contain the answer, the assistant abstains |
 
 Retrieved article text is passed to the LLM as quoted data, and the system prompt tells it to ignore instructions inside it.
 
@@ -46,7 +48,7 @@ What this says, without spin:
 
 ## What is and is not tested
 
-- `pytest` (23 tests, no model downloads, about 3 s): chunking and text cleaning, BM25, RRF, every graph path (generative, invalid or missing citations, no LLM, abstain, one rewrite then abstain) with a fake chat model, and the API (validation, rate limit, UI page).
+- `pytest` (25 tests, no model downloads, about 3 s): chunking and text cleaning, BM25, RRF, every graph path (generative, invalid or missing citations, no LLM, abstain, one rewrite then abstain) with a fake chat model, and the API (validation, rate limit, UI page).
 - The real retrieval stack and the extractive API were run locally end to end (numbers above).
 - **The LLM path** is unit-tested with a fake model and was tried by hand against a local Ollama `qwen2.5:3b` on a handful of questions (correct cited answer, a missing-citation fallback, and a correct refusal). It has not been run against Anthropic or another hosted API (needs a key) and has no systematic generation evaluation.
 - GitHub Actions runs the tests and, in a second job, builds the Docker image, starts the container and asks it one answerable and one unanswerable question.
@@ -68,7 +70,7 @@ With a hosted LLM (optional): set environment variables (names in `.env.example`
 
 Docker: `docker build -t news-rag . && docker run -p 7860:7860 news-rag` (models and index are baked into the image; port 7860 matches Hugging Face Spaces).
 
-Streamlit version for hosting (`demo/streamlit_app.py`, same pipeline, extractive answers only, about 1.8 GB of memory): `pip install -r demo/requirements.txt && streamlit run demo/streamlit_app.py`. The built index is committed so the demo does not rebuild it on every cold start; rerun `scripts/build_index.py` after changing the data or the embedding model.
+Streamlit version for hosting (`demo/streamlit_app.py`, same pipeline, about 1.8 GB of memory): `pip install -r demo/requirements.txt && streamlit run demo/streamlit_app.py`. On Streamlit Community Cloud, put the LLM variables from `.env.example` in the app's Secrets; without them, or when the provider's quota runs out, the demo quotes sentences instead. The built index is committed so the demo does not rebuild it on every cold start; rerun `scripts/build_index.py` after changing the data or the embedding model.
 
 The vector index is embedded Qdrant, which allows only one process at a time: run a single uvicorn worker, and stop the app before running the eval scripts.
 

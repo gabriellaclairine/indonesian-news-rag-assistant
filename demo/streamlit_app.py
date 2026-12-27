@@ -1,4 +1,7 @@
-"""Hosted demo (Streamlit Community Cloud). Same pipeline as the API, extractive answers only."""
+"""Hosted demo (Streamlit Community Cloud). Same pipeline as the API.
+
+Answers are written by an LLM when the app secrets hold a key (names in .env.example); otherwise they are quoted sentences.
+"""
 import sys
 import threading
 from pathlib import Path
@@ -30,7 +33,8 @@ STEPS = {
 @st.cache_resource(show_spinner="Memuat model. Saat demo baru bangun, ini bisa memakan beberapa menit.")
 def load():
     use_system_certs()
-    service = Service(llm=None)
+    st.secrets.load_if_toml_exists()  # also exports top-level secrets as environment variables
+    service = Service()
     service.warmup()
     return service, threading.Lock()
 
@@ -49,7 +53,7 @@ def rank(value) -> str:
 st.set_page_config(page_title="Asisten Berita Indonesia", page_icon=":material/newspaper:")
 st.title("Asisten Berita Indonesia")
 st.write(
-    "Tanya tentang 1.000 artikel Detik.com (Juli sampai Oktober 2025). Jawaban dikutip dari artikel dan disertai sumber. "
+    "Tanya tentang 1.000 artikel Detik.com (Juli sampai Oktober 2025). Jawaban selalu disertai sumber. "
     "Kalau jawabannya tidak ada di artikel, asisten akan mengatakannya."
 )
 
@@ -76,6 +80,7 @@ if result := st.session_state.get("result"):
     else:
         with st.container(border=True):
             st.markdown(plain(result["answer"]).replace("\n", "  \n"))
+        st.caption("Ditulis LLM dari sumber di bawah, sitasinya sudah diperiksa." if result["mode"] == "generative" else "Kutipan langsung dari artikel (tanpa LLM).")
     if result["sources"]:
         st.subheader("Sumber")
     for s in result["sources"]:

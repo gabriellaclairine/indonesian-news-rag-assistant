@@ -34,6 +34,8 @@ ABSTAIN_TEXT = (
 _QUESTION_WORDS = frozenset("apa siapa kapan dimana mengapa kenapa bagaimana berapa apakah jelaskan sebutkan".split())
 REWRITE_WINDOW = 3.0
 _CITE = re.compile(r"\[(\d+)\]")
+_CITE_VARIANT = re.compile(r"【(\d+)[^】]*】")  # some models write 【1】 or 【1†source】
+_NOT_FOUND = re.compile(r"tidak (ditemukan|menemukan|tersedia|memuat|menyebutkan|ada informasi)", re.I)
 
 
 class State(TypedDict, total=False):
@@ -141,7 +143,7 @@ def build_graph(retriever: Retriever, llm, settings: Settings | None = None):
         context = "\n\n".join(f'[{i + 1}] {d["title"]} ({d["published"]}, {d["topic"]})\n{d["text"]}' for i, d in enumerate(docs))
         try:
             msg = llm.invoke([("system", SYSTEM_PROMPT), ("human", f"KONTEKS:\n<<<\n{context}\n>>>\n\nPERTANYAAN: {state['question']}")])
-            return {"answer": str(msg.content).strip(), "mode": "generative", "_detail": "LLM answer"}
+            return {"answer": _CITE_VARIANT.sub(r"[\1]", str(msg.content)).strip(), "mode": "generative", "_detail": "LLM answer"}
         except Exception as e:  # provider outage, quota, timeout: still answer, from the sources
             return {"answer": extractive_answer(state["question"], docs), "mode": "extractive", "_detail": f"LLM failed ({type(e).__name__}), extractive fallback"}
 
@@ -153,6 +155,8 @@ def build_graph(retriever: Retriever, llm, settings: Settings | None = None):
         ok = bool(cited) and cited <= set(range(1, len(state["docs"]) + 1))
         if ok:
             return {"verified": True, "_detail": f"cites sources {sorted(cited)}"}
+        if not cited and _NOT_FOUND.search(state["answer"]):  # the LLM read the sources and declined: keep that, do not quote anyway
+            return {"answer": ABSTAIN_TEXT, "mode": "abstain", "verified": True, "docs": [], "_detail": "LLM found no answer in the sources"}
         return {
             "answer": extractive_answer(state["question"], state["docs"]),
             "mode": "extractive",

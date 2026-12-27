@@ -47,5 +47,5 @@ def get_llm(settings: Settings):
 
         if not settings.llm_model:
             raise RuntimeError("Set LLM_MODEL when LLM_PROVIDER=openai")
-        return ChatOpenAI(model=settings.llm_model, temperature=0, max_tokens=600, timeout=30, base_url=os.environ.get("OPENAI_BASE_URL") or None)
+        return ChatOpenAI(model=settings.llm_model, temperature=0, max_tokens=1500, timeout=30, max_retries=1, base_url=os.environ.get("OPENAI_BASE_URL") or None, reasoning_effort=os.environ.get("LLM_REASONING_EFFORT") or None)
     raise RuntimeError(f"Unknown LLM_PROVIDER {provider!r}")

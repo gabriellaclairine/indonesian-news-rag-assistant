@@ -63,3 +63,13 @@ def test_format_result_numbers_sources_like_citations(stub_high):
 
 def test_extractive_answer_with_no_overlap_abstains():
     assert extractive_answer("zzz qqq", [{"text": "Kalimat ini panjang tetapi tidak berkaitan sama sekali dengan itu."}]) == ABSTAIN_TEXT
+
+
+def test_llm_refusal_becomes_an_abstention(stub_high):
+    out = run(stub_high, FakeListChatModel(responses=["Informasi tersebut tidak ditemukan dalam konteks."]))
+    assert out["mode"] == "abstain" and out["answer"] == ABSTAIN_TEXT and out["docs"] == []
+
+
+def test_alternative_citation_brackets_are_normalised(stub_high):
+    out = run(stub_high, FakeListChatModel(responses=["Anggarannya Rp 599,44 triliun【2†L1】."]))
+    assert out["mode"] == "generative" and out["answer"].endswith("[2].")
