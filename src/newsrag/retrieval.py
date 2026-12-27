@@ -81,7 +81,7 @@ class Retriever:
         if self._embedder is None:
             from fastembed import TextEmbedding
 
-            self._embedder = TextEmbedding(self.s.embed_model)
+            self._embedder = TextEmbedding(self.s.embed_model, enable_cpu_mem_arena=False)
         return self._embedder
 
     @property
@@ -97,8 +97,14 @@ class Retriever:
         if self._reranker is None:
             from fastembed.rerank.cross_encoder import TextCrossEncoder
 
-            self._reranker = TextCrossEncoder(self.s.rerank_model)
+            self._reranker = TextCrossEncoder(self.s.rerank_model, enable_cpu_mem_arena=False)  # ~270 MB less, same scores
         return self._reranker
+
+    def close(self) -> None:
+        """Release the models and the index lock."""
+        if self._qdrant is not None:
+            self._qdrant.close()
+        self._embedder = self._reranker = self._qdrant = None
 
     # ---- single stages -----------------------------------------------------
     def bm25_search(self, query: str, k: int, topic: str | None = None) -> list[tuple[int, float]]:

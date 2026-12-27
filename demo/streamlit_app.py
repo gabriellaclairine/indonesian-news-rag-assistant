@@ -2,6 +2,7 @@
 
 Answers are written by an LLM when the app secrets hold a key (names in .env.example); otherwise they are quoted sentences.
 """
+import gc
 import sys
 import threading
 from pathlib import Path
@@ -34,7 +35,11 @@ STEPS = {
 def load():
     use_system_certs()
     st.secrets.load_if_toml_exists()  # also exports top-level secrets as environment variables
-    service = Service()
+    # A code update reruns this in the same process: free the old models first, two copies exceed the host's memory.
+    if old := getattr(sys, "_newsrag_service", None):
+        old.retriever.close()
+        gc.collect()
+    service = sys._newsrag_service = Service()
     service.warmup()
     return service, threading.Lock()
 

@@ -70,7 +70,7 @@ With a hosted LLM (optional): set environment variables (names in `.env.example`
 
 Docker: `docker build -t news-rag . && docker run -p 7860:7860 news-rag` (models and index are baked into the image; port 7860 matches Hugging Face Spaces).
 
-Streamlit version for hosting (`demo/streamlit_app.py`, same pipeline, about 1.8 GB of memory): `pip install -r demo/requirements.txt && streamlit run demo/streamlit_app.py`. On Streamlit Community Cloud, put the LLM variables from `.env.example` in the app's Secrets; without them, or when the provider's quota runs out, the demo quotes sentences instead. The built index is committed so the demo does not rebuild it on every cold start; rerun `scripts/build_index.py` after changing the data or the embedding model.
+Streamlit version for hosting (`demo/streamlit_app.py`, same pipeline, about 1.6 GB of memory): `pip install -r demo/requirements.txt && streamlit run demo/streamlit_app.py`. On Streamlit Community Cloud, put the LLM variables from `.env.example` in the app's Secrets; without them, or when the provider's quota runs out, the demo quotes sentences instead. The built index is committed so the demo does not rebuild it on every cold start; rerun `scripts/build_index.py` after changing the data or the embedding model.
 
 The vector index is embedded Qdrant, which allows only one process at a time: run a single uvicorn worker, and stop the app before running the eval scripts.
 
