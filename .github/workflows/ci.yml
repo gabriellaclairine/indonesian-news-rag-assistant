@@ -1,0 +1,41 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t news-rag .
+      - name: Start the container and ask two questions
+        run: |
+          docker run -d --name rag -p 7860:7860 news-rag
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:7860/health && break; sleep 3; done
+          python3 - <<'PY'
+          import json, urllib.request
+          rows = [json.loads(line) for line in open("eval/questions.jsonl", encoding="utf-8") if line.strip()]
+          def ask(q):
+              req = urllib.request.Request("http://127.0.0.1:7860/api/ask", json.dumps({"question": q}).encode(), {"Content-Type": "application/json"})
+              return json.load(urllib.request.urlopen(req, timeout=120))
+          known = ask(next(r["question"] for r in rows if r["answerable"]))
+          unknown = ask(next(r["question"] for r in rows if not r["answerable"]))
+          print(known["mode"], len(known["sources"]), known["latency_ms"], "|", unknown["mode"])
+          assert known["mode"] == "extractive" and known["sources"]
+          assert unknown["mode"] == "abstain"
+          PY
+      - if: failure()
+        run: docker logs rag

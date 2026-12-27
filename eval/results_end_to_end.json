@@ -1,0 +1,675 @@
+{
+  "summary": {
+    "answerable_correct": "39/39",
+    "unanswerable_abstained": "13/13",
+    "mean_s": 3.82,
+    "failures": []
+  },
+  "rows": [
+    {
+      "id": "a01",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 11.091392000031192,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a02",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.2945866999798454,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a03",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.5357948999735527,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a04",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.5428995999973267,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a05",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.884612600028049,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a06",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.7433779999846593,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a07",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.3080715999822132,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a08",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.503252300026361,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a09",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 2.8505158000043593,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a10",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.165595399972517,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a11",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.470234599953983,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a12",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.907238099956885,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a13",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.1131304999580607,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a14",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 2.9726610999787226,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a15",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.575302199984435,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a16",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.9760799999930896,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a17",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.8726803000317886,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a18",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.5419348999857903,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a19",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.7354277000413276,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a20",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.4298764999839477,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a21",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.449829699995462,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a22",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.6792886000475846,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a23",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 5.354908299981616,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a24",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 4.720358600025065,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a25",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.8503571000183,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a26",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.7537715999642387,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a27",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.6023250999860466,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a28",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.614483500015922,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a29",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.8850288000539877,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a30",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.8698011999949813,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a31",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.474003699957393,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a32",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.4896073999698274,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a33",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.940005599986762,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a34",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.3648428000160493,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a35",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.660899300011806,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a36",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.691559099999722,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a37",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 4.071469400019851,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a38",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.652029199991375,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "a39",
+      "answerable": true,
+      "ok": true,
+      "mode": "extractive",
+      "s": 3.3510595000116155,
+      "path": [
+        "validate",
+        "retrieve",
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "id": "u01",
+      "answerable": false,
+      "ok": true,
+      "mode": "abstain",
+      "s": 3.5068790999939665,
+      "path": [
+        "validate",
+        "retrieve",
+        "abstain"
+      ]
+    },
+    {
+      "id": "u02",
+      "answerable": false,
+      "ok": true,
+      "mode": "abstain",
+      "s": 3.510395100049209,
+      "path": [
+        "validate",
+        "retrieve",
+        "abstain"
+      ]
+    },
+    {
+      "id": "u03",
+      "answerable": false,
+      "ok": true,
+      "mode": "abstain",
+      "s": 3.031132999982219,
+      "path": [
+        "validate",
+        "retrieve",
+        "abstain"
+      ]
+    },
+    {
+      "id": "u04",
+      "answerable": false,
+      "ok": true,
+      "mode": "abstain",
+      "s": 3.4097638999810442,
+      "path": [
+        "validate",
+        "retrieve",
+        "abstain"
+      ]
+    },
+    {
+      "id": "u05",
+      "answerable": false,
+      "ok": true,
+      "mode": "abstain",
+      "s": 3.4635986000066623,
+      "path": [
+        "validate",
+        "retrieve",
+        "abstain"
+      ]
+    },
+    {
+      "id": "u06",
+      "answerable": false,
+      "ok": true,
+      "mode": "abstain",
+      "s": 3.362262000038754,
+      "path": [
+        "validate",
+        "retrieve",
+        "abstain"
+      ]
+    },
+    {
+      "id": "u07",
+      "answerable": false,
+      "ok": true,
+      "mode": "abstain",
+      "s": 3.460308799985796,
+      "path": [
+        "validate",
+        "retrieve",
+        "abstain"
+      ]
+    },
+    {
+      "id": "u08",
+      "answerable": false,
+      "ok": true,
+      "mode": "abstain",
+      "s": 3.5230484000057913,
+      "path": [
+        "validate",
+        "retrieve",
+        "abstain"
+      ]
+    },
+    {
+      "id": "u09",
+      "answerable": false,
+      "ok": true,
+      "mode": "abstain",
+      "s": 3.534051000024192,
+      "path": [
+        "validate",
+        "retrieve",
+        "abstain"
+      ]
+    },
+    {
+      "id": "u10",
+      "answerable": false,
+      "ok": true,
+      "mode": "abstain",
+      "s": 3.5787656999891624,
+      "path": [
+        "validate",
+        "retrieve",
+        "abstain"
+      ]
+    },
+    {
+      "id": "u11",
+      "answerable": false,
+      "ok": true,
+      "mode": "abstain",
+      "s": 3.873273800010793,
+      "path": [
+        "validate",
+        "retrieve",
+        "abstain"
+      ]
+    },
+    {
+      "id": "u12",
+      "answerable": false,
+      "ok": true,
+      "mode": "abstain",
+      "s": 7.379568599979393,
+      "path": [
+        "validate",
+        "retrieve",
+        "rewrite",
+        "retrieve",
+        "abstain"
+      ]
+    },
+    {
+      "id": "u13",
+      "answerable": false,
+      "ok": true,
+      "mode": "abstain",
+      "s": 3.176385600003414,
+      "path": [
+        "validate",
+        "retrieve",
+        "abstain"
+      ]
+    }
+  ]
+}

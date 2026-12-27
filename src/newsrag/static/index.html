@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asisten Berita Indonesia (RAG)</title>
+<meta name="description" content="Tanya jawab berbasis 1.000 artikel Detik.com dengan sitasi sumber. Hybrid search, reranker dan LangGraph.">
+<style>
+:root{--bg:#050816;--card:#0b1228;--line:rgba(148,163,184,.22);--ink:#e8eefc;--muted:#a8b6d3;--cy:#38bdf8;--green:#34d399;--amber:#fbbf24;--red:#fca5a5}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+main{width:min(100% - 2rem,50rem);margin:0 auto;padding:2.5rem 0 4rem}
+h1{font:700 clamp(1.5rem,1rem + 2vw,2.2rem)/1.2 ui-monospace,Consolas,monospace;margin:0 0 .5rem}
+.lead{color:var(--muted);margin:0 0 1.5rem}
+form{display:grid;gap:.75rem}
+textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem}
+textarea{min-height:5.5rem;resize:vertical}
+textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.row{display:flex;gap:.75rem;flex-wrap:wrap}.row select{flex:1 1 14rem}
+button{font:700 1rem system-ui;color:#04101f;background:var(--cy);border:0;border-radius:999px;padding:.7rem 1.6rem;min-height:44px;cursor:pointer;transition:transform .15s}
+button:active{transform:scale(.97)}button[disabled]{opacity:.6;cursor:wait}
+.ex{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0 1.5rem}
+.ex button{background:transparent;color:var(--cy);border:1px solid rgba(56,189,248,.5);font-weight:600;font-size:.92rem;padding:.4rem .9rem;min-height:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.2rem 1.3rem;margin-top:1.25rem}
+.badge{display:inline-block;font-size:.8rem;font-weight:700;padding:.1rem .65rem;border-radius:999px;margin-right:.5rem}
+.generative{background:rgba(52,211,153,.15);color:var(--green)}.extractive{background:rgba(56,189,248,.15);color:var(--cy)}.abstain{background:rgba(251,191,36,.15);color:var(--amber)}
+#answer{white-space:pre-wrap;margin:.7rem 0 0}
+sup a{color:var(--cy);text-decoration:none;font-weight:700}
+.src{border-top:1px solid var(--line);padding:.8rem 0}.src:first-of-type{border-top:0}
+.src b{display:block}.src small{color:var(--muted)}.src p{margin:.3rem 0 0;color:var(--muted);font-size:.93rem}
+a{color:var(--cy)}details summary{cursor:pointer;color:var(--muted)}
+.trace{font-size:.92rem;color:var(--muted);margin:.6rem 0 0;padding-left:0;list-style:none}.trace li{margin:.5rem 0}.trace b{color:var(--ink)}
+.err{color:var(--red)}footer{margin-top:2.5rem;color:var(--muted);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Asisten Berita Indonesia</h1>
+<p class="lead">Tanya apa saja tentang 1.000 artikel Detik.com (Juli sampai Oktober 2025). Jawaban selalu disertai sumber; kalau korpus tidak memuat jawabannya, asisten akan mengatakannya.</p>
+<form id="f">
+  <label for="q" class="sr" style="position:absolute;left:-9999px">Pertanyaan</label>
+  <textarea id="q" maxlength="300" placeholder="Contoh: Berapa anggaran bunga utang negara dalam RAPBN 2026?" required></textarea>
+  <div class="row">
+    <label for="t" style="position:absolute;left:-9999px">Topik</label>
+    <select id="t"><option value="">Semua topik</option></select>
+    <button id="go" type="submit">Tanya</button>
+  </div>
+</form>
+<div class="ex" id="ex" aria-label="Contoh pertanyaan"></div>
+<section id="out" aria-live="polite"></section>
+<footer>Sumber data: artikel Detik.com dalam <a href="https://github.com/gabriellaclairine/indonesian-news-summarization-dataset">dataset penelitian</a>. Hak cipta artikel ada pada Detik.com; tautan sumber mengarah ke artikel asli.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), out=$('#out'), MODE={generative:'Jawaban LLM',extractive:'Kutipan sumber',abstain:'Tidak ditemukan'};
+const STEP={validate:'1. Periksa pertanyaan',retrieve:'2. Cari dan beri peringkat',rewrite:'Tulis ulang kueri',generate:'3. Susun jawaban',verify:'4. Periksa sitasi',abstain:'Tidak cukup bukti: berhenti'};
+const EX=['Berapa anggaran bunga utang negara dalam RAPBN 2026?','Apa usulan Mendikdasmen untuk mengganti skema Makan Bergizi Gratis?','Kapan IKN ditetapkan menjadi ibu kota politik?','Bagaimana Singapura mencegah bullying di sekolah?','Siapa pemenang Piala Dunia 2022?'];
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+EX.forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.onclick=()=>{$('#q').value=e;$('#f').requestSubmit()};$('#ex').append(b)});
+fetch('/health').then(r=>r.json()).then(i=>i.topics.forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;$('#t').append(o)})).catch(()=>{});
+function linkCites(t,n){return esc(t).replace(/\[(\d+)\]/g,(m,d)=>+d<=n?`<sup><a href="#s${d}">[${d}]</a></sup>`:m)}
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();const go=$('#go');go.disabled=true;go.textContent='Mencari...';out.innerHTML='';
+  try{
+    const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:$('#q').value,topic:$('#t').value||null})});
+    const d=await r.json(); if(!r.ok) throw new Error(typeof d.detail==='string'?d.detail:'Permintaan ditolak.');
+    out.innerHTML=`<div class="card"><span class="badge ${d.mode}">${MODE[d.mode]}</span><small style="color:var(--muted)">${(d.latency_ms/1000).toFixed(1)} dtk${d.verified?'':' · sitasi dikoreksi'}</small><p id="answer">${linkCites(d.answer,d.sources.length)}</p></div>`+
+    (d.sources.length?`<div class="card"><b>Sumber</b>${d.sources.map(s=>`<div class="src" id="s${s.n}"><b>[${s.n}] <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></b><small>${esc(s.published)} · ${esc(s.topic)} · skor reranker ${s.score}<br>peringkat: kata kunci ${s.ranks.bm25==null?'-':'#'+(s.ranks.bm25+1)} · vektor ${s.ranks.dense==null?'-':'#'+(s.ranks.dense+1)} → reranker #${(s.ranks.rerank??0)+1}</small><p>${esc(s.snippet)}...</p></div>`).join('')}</div>`:'')+
+    `<div class="card"><b>Bagaimana jawaban ini ditemukan</b><ol class="trace">${d.trace.map(t=>`<li><b>${esc(STEP[t.node]||t.node)}</b> <small>(${t.ms} ms)</small><br>${esc(t.detail)}</li>`).join('')}</ol></div>`;
+  }catch(err){out.innerHTML=`<p class="err" role="alert">${esc(err.message)}</p>`}
+  finally{go.disabled=false;go.textContent='Tanya'}
+});
+</script>
+</body>
+</html>
