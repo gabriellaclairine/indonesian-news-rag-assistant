@@ -74,18 +74,12 @@ with st.form("ask"):
     topic = st.selectbox("Topik", ["Semua topik", *service.topics])
     submitted = st.form_submit_button("Tanya", type="primary")
 
-question = st.session_state.get("question", "").strip()
-if (submitted or st.session_state.pop("run", False)) and question:
-    with st.spinner("Mencari..."), lock:  # one search at a time: the shared host has little CPU and memory
-        st.session_state.result = service.ask(question, topic)
+def quoted_box(result: dict) -> None:
+    with st.container(border=True):
+        st.markdown(plain(result["answer"]).replace("\n", "  \n"))
 
-if result := st.session_state.get("result"):
-    if result["mode"] == "abstain":
-        st.info(plain(result["answer"]))
-    else:
-        with st.container(border=True):
-            st.markdown(plain(result["answer"]).replace("\n", "  \n"))
-        st.caption("Ditulis LLM dari sumber di bawah, sitasinya sudah diperiksa." if result["mode"] == "generative" else "Kutipan langsung dari artikel (tanpa LLM).")
+
+def sources(result: dict) -> None:
     if result["sources"]:
         st.subheader("Sumber")
     for s in result["sources"]:
@@ -96,8 +90,49 @@ if result := st.session_state.get("result"):
             f"vektor {rank(r.get('dense'))}, reranker {rank(r.get('rerank'))}"
         )
         st.write(plain(s["snippet"]) + "...")
-    with st.expander(f"Bagaimana jawaban ini ditemukan ({result['latency_ms'] / 1000:.1f} detik)"):
-        for i, t in enumerate(result["trace"], 1):
-            st.markdown(f"{i}. **{STEPS.get(t['node'], t['node'])}** ({t['ms']} ms): {plain(t['detail'])}")
+
+
+def show(result: dict) -> None:
+    """Quotes and sources come first; the LLM answer is filled in below them when it is ready."""
+    if result["mode"] == "abstain":
+        st.info(plain(result["answer"]))
+    elif result.get("quoted"):
+        st.caption("Kutipan langsung dari artikel.")
+        quoted_box(result["quoted"])
+        sources(result)
+        st.subheader("Jawaban AI")
+        if result["pending"]:
+            st.info("Model sedang menyusun jawaban dari sumber di atas...", icon=":material/hourglass_top:")
+        elif result["mode"] == "generative":
+            quoted_box(result)
+            st.caption("Ditulis LLM dari sumber di atas, sitasinya sudah diperiksa.")
+        else:
+            st.warning("Jawaban AI tidak tersedia untuk pertanyaan ini. Gunakan kutipan di atas.")
+    else:
+        quoted_box(result)
+        st.caption("Ditulis LLM dari sumber di bawah, sitasinya sudah diperiksa." if result["mode"] == "generative" else "Kutipan langsung dari artikel (tanpa LLM).")
+        sources(result)
+    if not result.get("pending"):
+        with st.expander(f"Bagaimana jawaban ini ditemukan ({result['latency_ms'] / 1000:.1f} detik)"):
+            for i, t in enumerate(result["trace"], 1):
+                st.markdown(f"{i}. **{STEPS.get(t['node'], t['node'])}** ({t['ms']} ms): {plain(t['detail'])}")
+
+
+question = st.session_state.get("question", "").strip()
+area = st.empty()
+if (submitted or st.session_state.pop("run", False)) and question:
+    st.session_state.pop("result", None)
+    with st.spinner("Memproses..."), lock:  # one question at a time: the shared host has little CPU and memory
+        quoted = None
+        for result in service.ask_stream(question, topic):
+            if result["pending"]:
+                quoted = result
+            result = {**result, "quoted": quoted}
+            with area.container():
+                show(result)
+        st.session_state.result = result
+elif result := st.session_state.get("result"):
+    with area.container():
+        show(result)
 
 st.caption(f"[Kode dan evaluasi di GitHub]({REPO}). Hak cipta artikel ada pada Detik.com; tautan mengarah ke artikel asli.")

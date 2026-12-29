@@ -6,3 +6,6 @@ __pycache__/
 index/qdrant/.lock
 .fastembed_cache/
 *.egg-info/
+
+# local secrets, never commit
+.streamlit/secrets.toml

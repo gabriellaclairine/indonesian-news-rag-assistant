@@ -2,6 +2,7 @@ from langchain_core.language_models.fake_chat_models import FakeListChatModel
 
 from newsrag.config import Settings
 from newsrag.graph import ABSTAIN_TEXT, build_graph, extractive_answer, format_result
+from newsrag.service import Service
 
 S = Settings()
 
@@ -73,3 +74,16 @@ def test_llm_refusal_becomes_an_abstention(stub_high):
 def test_alternative_citation_brackets_are_normalised(stub_high):
     out = run(stub_high, FakeListChatModel(responses=["Anggarannya Rp 599,44 triliun【2†L1】."]))
     assert out["mode"] == "generative" and out["answer"].endswith("[2].")
+
+
+def test_stream_shows_sources_before_the_llm_answer(stub_high):
+    service = Service(retriever=stub_high, llm=FakeListChatModel(responses=["Anggarannya Rp 599,44 triliun [2]."]), settings=stub_high.s)
+    first, last = list(service.ask_stream("Berapa anggaran bunga utang?"))
+    assert first["pending"] and first["mode"] == "extractive" and first["sources"]
+    assert not last["pending"] and last["mode"] == "generative"
+
+
+def test_stream_abstains_without_a_preview(stub_low):
+    service = Service(retriever=stub_low, llm=FakeListChatModel(responses=["tidak boleh dipakai"]), settings=stub_low.s)
+    results = list(service.ask_stream("Siapa pemenang Piala Dunia?"))
+    assert [r["mode"] for r in results] == ["abstain"]
